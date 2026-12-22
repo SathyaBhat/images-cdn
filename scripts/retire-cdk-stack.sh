@@ -54,7 +54,7 @@ for r in t["Resources"].values():
     r["DeletionPolicy"] = "Retain"
     r["UpdateReplacePolicy"] = "Retain"
 # Guarantees the update has a change even if CloudFormation ignores policy-only edits.
-t.setdefault("Outputs", {})["HandedToTerraform"] = {"Value": "cdk-cdn/terraform/cdn"}
+t.setdefault("Outputs", {})["HandedToTerraform"] = {"Value": "images-cdn/terraform/cdn"}
 json.dump(t, open(sys.argv[2], "w"))
 PY
     params=$(aws cloudformation describe-stacks --region "$REGION" --stack-name "$STACK" \
