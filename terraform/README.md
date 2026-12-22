@@ -30,8 +30,9 @@ Steps 1-4 and 6-8 are done: Terraform manages the CDN, Ghost writes to S3 and th
 runs on uploads. Step 9 (warming existing images) was started. Still open:
 
 - Step 5: the CDK `all-images` stack still exists (its resources are safe either way).
-- `urls__image` is waiting on PikaPods to expose it. Until then, new uploads are stored with absolute
-  `https://i.sathyabh.at/...` URLs and get no `srcset`; Ghost picks them up once it's set.
+- `urls__image` must be the CDN origin only, `https://i.sathyabh.at`. With `/content/images` on the
+  end (as in Ghost's docs example), Ghost strips the whole prefix when saving and renders image URLs
+  as `https://sathyabh.at/2026/12/x.png`, which 404.
 
 ## Setup order
 

@@ -11,7 +11,7 @@ output "ghost_env" {
     storage__S3Storage__multipartChunkSizeBytes=10485760
     storage__S3Storage__accessKeyId=${aws_iam_access_key.ghost.id}
     storage__S3Storage__secretAccessKey=${aws_iam_access_key.ghost.secret}
-    urls__image=https://${var.domain}/content/images
+    urls__image=https://${var.domain}
   EOT
 }
 
