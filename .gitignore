@@ -9,3 +9,11 @@ __pycache__
 .cdk.staging
 cdk.out
 .venv/*
+# Terraform: local state holds the Ghost user's secret key; this repo is public
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+.terraform.tfstate.lock.info
+terraform/cdn/.build/
+*.tfplan
