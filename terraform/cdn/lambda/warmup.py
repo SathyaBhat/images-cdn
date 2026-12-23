@@ -46,8 +46,13 @@ def image_path(key):
     return m["base"] + m["ext"]
 
 
-def warm_one(ghost_url, width, rel):
-    url = f"{ghost_url}/{PREFIX}size/w{width}/{urllib.parse.quote(rel)}"
+def size_tokens(widths, extra_sizes=()):
+    """[100, 300] + ["w200h200"] -> ["w100", "w300", "w200h200"]: path segments after size/."""
+    return [f"w{int(w)}" for w in widths] + [s for s in extra_sizes if s]
+
+
+def warm_one(ghost_url, size, rel):
+    url = f"{ghost_url}/{PREFIX}size/{size}/{urllib.parse.quote(rel)}"
     req = urllib.request.Request(url, method="GET", headers={"User-Agent": USER_AGENT})
     try:
         with opener.open(req, timeout=60) as resp:
@@ -55,29 +60,29 @@ def warm_one(ghost_url, width, rel):
     except urllib.error.HTTPError as e:
         # S3Storage.serve() answers with a 301 to the CDN once the copy exists.
         status = e.code
-    return width, status
+    return size, status
 
 
-def warm(rel, ghost_url, widths):
-    """Request every width for one image. Returns {width: status}; raises if any failed."""
+def warm(rel, ghost_url, sizes):
+    """Request every size (e.g. "w600", "w200h200") for one image. Returns {size: status}; raises if any failed."""
     with ThreadPoolExecutor(max_workers=4) as pool:
-        results = dict(pool.map(lambda w: warm_one(ghost_url, w, rel), widths))
+        results = dict(pool.map(lambda s: warm_one(ghost_url, s, rel), sizes))
     # 301: the copy exists in S3 (Ghost made it, or already had). Anything else, including a
     # 302 back to the original (Ghost doesn't know the width, or won't resize the file), is a
     # failure worth seeing in the logs.
     failed = {w: s for w, s in results.items() if s not in (200, 301)}
     if failed:
-        raise RuntimeError(f"{rel}: failed widths {failed}")
+        raise RuntimeError(f"{rel}: failed sizes {failed}")
     return results
 
 
 def handler(event, _context):
     ghost_url = os.environ["GHOST_URL"].rstrip("/")
-    widths = [int(w) for w in os.environ["IMAGE_WIDTHS"].split(",")]
+    sizes = size_tokens(os.environ["IMAGE_WIDTHS"].split(","), os.environ.get("IMAGE_EXTRA_SIZES", "").split(","))
     for record in event.get("Records", []):
         key = urllib.parse.unquote_plus(record["s3"]["object"]["key"])
         rel = image_path(key)
         if rel is None:
             continue
         # Raising makes Lambda retry the async invocation (twice), e.g. if Ghost was restarting.
-        print(rel, warm(rel, ghost_url, widths))
+        print(rel, warm(rel, ghost_url, sizes))

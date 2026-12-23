@@ -6,7 +6,7 @@ images up. New uploads are handled by the ghost-image-warmup Lambda.
 
     scripts/warm-existing.py [--dry-run]
 
-Lists content/images/ with the Ghost user's key, then asks Ghost for every width of every
+Lists content/images/ with the Ghost user's key, then asks Ghost for every size of every
 image (same code as the Lambda). Sizes that already exist in S3 come back as an immediate 301,
 so re-running is cheap. Images from before Ghost kept `_o` originals are warmed too; Ghost
 resizes those from the stored file.
@@ -33,7 +33,8 @@ def tf_outputs():
         if "=" in line
     )
     widths = json.loads(subprocess.check_output(TF + ["output", "-json", "image_widths"], text=True))
-    return env, widths
+    extra = json.loads(subprocess.check_output(TF + ["output", "-json", "image_extra_sizes"], text=True))
+    return env, warmup.size_tokens(widths, extra)
 
 
 def list_keys(env):
@@ -79,16 +80,16 @@ def main():
     ap.add_argument("--ghost-url", default="https://sathyabh.at")
     args = ap.parse_args()
 
-    env, widths = tf_outputs()
+    env, sizes = tf_outputs()
     images = images_to_warm(list_keys(env))
-    print(f"{len(images)} images x {len(widths)} widths", file=sys.stderr)
+    print(f"{len(images)} images x {len(sizes)} sizes", file=sys.stderr)
     failures = 0
     for i, rel in enumerate(images, 1):
         if args.dry_run:
             print(rel)
             continue
         try:
-            warmup.warm(rel, args.ghost_url.rstrip("/"), widths)
+            warmup.warm(rel, args.ghost_url.rstrip("/"), sizes)
             print(f"[{i}/{len(images)}] ok {rel}", flush=True)
         except Exception as e:  # keep going; report at the end
             failures += 1

@@ -26,3 +26,7 @@ output "warmup_function" {
 output "image_widths" {
   value = var.image_widths
 }
+
+output "image_extra_sizes" {
+  value = var.image_extra_sizes
+}

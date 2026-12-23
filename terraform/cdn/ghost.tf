@@ -61,8 +61,9 @@ resource "aws_lambda_function" "warmup" {
 
   environment {
     variables = {
-      GHOST_URL    = var.ghost_url
-      IMAGE_WIDTHS = join(",", var.image_widths)
+      GHOST_URL         = var.ghost_url
+      IMAGE_WIDTHS      = join(",", var.image_widths)
+      IMAGE_EXTRA_SIZES = join(",", var.image_extra_sizes)
     }
   }
 

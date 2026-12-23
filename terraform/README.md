@@ -23,6 +23,8 @@ The Lambda runs on every `content/images/` upload, and for each `*_o.<ext>` orig
 write per upload) requests every width in `var.image_widths` from `https://sathyabh.at`, so Ghost
 writes the copies to S3 before readers ask CloudFront for them. Widths come from the Wayfinder
 theme's `image_sizes` plus Ghost's `contentImageSizes`; update `image_widths` if the theme changes.
+It also requests each entry in `var.image_extra_sizes` (default `w200h200`, the cropped thumbnail
+the newsletter uses for latest posts).
 
 ## Status (2026-12-22)
 
@@ -56,6 +58,6 @@ runs on uploads. Step 9 (warming existing images) was started. Still open:
    Edit Pod Settings > Env Vars and restart. Re-run step 6 if anything was uploaded since.
 8. **Warm-up on**: `terraform -chdir=terraform/cdn apply` (default `warmup_enabled = true`).
    Upload a test image: its URL should start with `https://i.sathyabh.at/content/images/`, and the
-   Lambda log (`/aws/lambda/ghost-image-warmup`) should show 8 widths with status 200/301.
+   Lambda log (`/aws/lambda/ghost-image-warmup`) should show 9 sizes (8 widths plus `w200h200`) with status 200/301.
 9. **Warm existing images**: `scripts/warm-existing.py` (try `--dry-run` first). Runs one image at
    a time, so the pod isn't flooded.
