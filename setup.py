@@ -19,7 +19,7 @@ setuptools.setup(
     packages=setuptools.find_packages(where="images_cdn"),
 
     install_requires=[
-        "aws-cdk-lib==2.1.0",
+        "aws-cdk-lib==2.253.0",
         "constructs==10.0.9",
     ],
     python_requires=">=3.6",
